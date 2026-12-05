@@ -179,3 +179,23 @@ cython_debug/
 #  refer to https://docs.cursor.com/context/ignore-files
 .cursorignore
 .cursorindexingignore
+
+# Project datasets (retain placement instructions)
+data/*
+!data/README.md
+
+# Generated training artifacts
+checkpoints/
+outputs/
+runs/
+results/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+
+# Local editor / OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

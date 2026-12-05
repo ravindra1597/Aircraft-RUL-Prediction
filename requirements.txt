@@ -1,0 +1,8 @@
+# Initial dependencies; exact versions will be recorded after environment testing.
+torch
+numpy
+pandas
+scikit-learn
+matplotlib
+tqdm
+jupyter
