@@ -9,8 +9,8 @@ Compare a 1D CNN, an LSTM, and a lightweight Transformer on the same multivariat
 ## Team
 
 - Ravi (@ravindra1597) — Transformer
-- Parth (@parthvaja) — CNN or LSTM
-- Garrett (@grent1101) — remaining model architecture
+- Parth (@parthvaja) — CNN 
+- Garrett (@grent1101) — LSTM
 
 CNN/LSTM assignments are to be confirmed by the team.
 
