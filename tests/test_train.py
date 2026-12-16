@@ -57,7 +57,7 @@ class TrainingTests(unittest.TestCase):
         arrays = tuple(a for n in (8, 4, 3) for a in (
             rng.normal(size=(n, 30, 14)).astype(np.float32), np.arange(n, dtype=np.float32)))
         with tempfile.TemporaryDirectory() as out, patch("train.load_fd001", return_value=arrays):
-            for model in ("cnn", "transformer"):
+            for model in ("cnn", "transformer", "lstm"):
                 with self.subTest(model=model):
                     args = ["--model", model, "--epochs", "2", "--batch-size", "4",
                             "--device", "cpu", "--threads", "1", "--output-dir", out]
