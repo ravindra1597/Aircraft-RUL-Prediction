@@ -1,5 +1,26 @@
 # Integrated notebook validation — FD001
 
+## Final three-model update — December 19, 2026
+
+The earlier December 12 two-model validation is preserved below as historical context. At source checkout `b6d856e01bec08a8491abc5b01debcef87d2be06`, the LSTM GPU experiment was trained with the same fixed configuration and its four original text artifacts staged locally in `experiments/fd001_baseline/lstm/`. Colab unit tests passed 14/14 in 6.044 s. The LSTM checkpoint reload matched all 100 saved predictions (rtol/atol 1e-6), exact targets, and all three metrics to eight printed decimals. Dataset SHA-256 hashes in the LSTM verification archive match the three-model notebook manifest and the December 12 session fingerprints below. Original CNN/Transformer training-time fingerprints remain unknown.
+
+The three-model recorded-mode execution completed all 11 code cells with zero errors on Tesla T4 / PyTorch 2.14.1+cu130. Executed file: `runs/main_executed_three_models.ipynb`; export: `runs/fd001_notebook_q2pfkqa5.zip`. The 37 ZIP entries include five directories and 32 files: 12 original experiment records, 18 figures (nine PNG and nine PDF), comparison.csv and session_manifest.json. All three uploaded archives passed CRC; all 12 text records match the respective original GPU archives byte-for-byte. The nine test metrics were independently recalculated from the archived predictions. Current dataset hashes and engine split IDs agree with the previous recorded manifest below. `current_checkout_commit` is null for the ZIP checkout; `test_evaluated: true` describes recorded predictions, not fresh inference.
+
+The revised notebook removes interim LSTM skip paths and updates narrative for the final comparison; its final committed revision still needs a clean-checkout execution check. Fresh three-model notebook training has not yet been independently tested; the earlier two-model fresh validation and standalone LSTM GPU run are distinct evidence. No independent checkpoint reload was performed during the archive audit.
+
+| Metric | CNN | LSTM | Transformer |
+|---|---:|---:|---:|
+| Validation RMSE (cycles) | 13.8703 | **11.6770** | 12.0121 |
+| Test RMSE (cycles) | 16.9698 | 15.2680 | **14.9751** |
+| Test MAE (cycles) | 12.8402 | **11.2074** | 11.7729 |
+| NASA score (sum) | 592.6649 | 440.5359 | **389.3714** |
+| Parameters | **24,993** | 53,825 | 67,969 |
+| Best epoch | 95 | 40 | 23 |
+| Epochs run | 100 | 50 | 33 |
+| Training seconds | 35.9388 | **18.5665** | 19.8885 |
+
+## Historical two-model validation — December 12, 2026
+
 ## Scope and provenance
 
 Validation completed in Google Colab on December 12, 2026, as reported by the project member's execution logs. Notebook source: `main.ipynb` at commit `b524748250039fbf300783c721c264b9b12412ee` on `ravi/integrated-notebook`. Baseline records are inherited from `ravi/shared-pipeline`; historical training source commit: `c5f9f1ae635c7eb0f638218fcb837f9b67a04513`. See [baseline integration report](README.md).
@@ -106,6 +127,6 @@ Fresh runs and archives get unique names. Use the paths printed by that executio
 - The recorded manifest's current_checkout_commit is null because the repository was downloaded as a GitHub ZIP without .git metadata. The source commit above is identified by the downloaded directory and branch record, not a successful in-notebook git command.
 - Current dataset fingerprints and reconstructed split IDs are documented; historical dataset fingerprints, normalization statistics, and complete dependency/environment pinning remain outstanding.
 - Figure counts and archive integrity were verified, not independent visual inspection of every newly exported figure.
-- LSTM integration, three-model comparison and final notebook/documentation review remain pending. The notebook is an academic benchmark on simulated data, not operational aviation safety validation.
+- At this earlier validation date, LSTM integration and the three-model comparison were pending; see the final update above. The notebook is an academic benchmark on simulated data, not operational aviation safety validation.
 
 Do not overwrite the original two-model baseline results or tune models using the official test set. Keep the executed notebooks, ZIP archives and checkpoints separately from source control unless the team agrees otherwise.

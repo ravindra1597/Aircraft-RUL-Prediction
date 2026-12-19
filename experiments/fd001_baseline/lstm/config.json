@@ -1,0 +1,22 @@
+{
+  "model": "lstm",
+  "seed": 42,
+  "split_seed": 42,
+  "window": 30,
+  "rul_cap": 125,
+  "val_engines": 20,
+  "batch_size": 256,
+  "lr": 0.001,
+  "epochs": 100,
+  "patience": 10,
+  "scheduler_patience": 5,
+  "lr_factor": 0.5,
+  "clip": 1.0,
+  "dataset": "FD001",
+  "data_dir": "/content/ravindra1597-Aircraft-RUL-Prediction-b6d856e01bec08a8491abc5b01debcef87d2be06/data",
+  "device": "cuda",
+  "torch_version": "2.14.1+cu130",
+  "threads": 4,
+  "evaluate_test": true,
+  "parameters": 53825
+}

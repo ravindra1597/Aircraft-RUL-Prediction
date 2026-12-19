@@ -1,0 +1,9 @@
+{
+  "best_epoch": 40,
+  "epochs_run": 50,
+  "val_rmse": 11.676955842184858,
+  "training_seconds": 18.56650275300001,
+  "test_rmse": 15.26800614211658,
+  "test_mae": 11.207434155941009,
+  "test_nasa_score": 440.53593533025565
+}

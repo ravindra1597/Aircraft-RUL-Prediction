@@ -20,7 +20,7 @@ The architectures are compared using shared preprocessing, training configuratio
 |---|---|---|
 | Ravindranath Sedidi | [@ravindra1597](https://github.com/ravindra1597) | Transformer, shared training and evaluation pipeline, integration testing, experiment tracking and integrated notebook |
 | Parth Vaja | [@parthvaja](https://github.com/parthvaja) | Dataset preprocessing and CNN architecture |
-| Garrett Rent | [@grent1101-person](https://github.com/grent1101-person) | LSTM architecture — integration pending |
+| Garrett Rent | [@grent1101-person](https://github.com/grent1101-person) | LSTM architecture and preliminary CPU experiment |
 
 ## 3. Dataset
 
@@ -71,9 +71,9 @@ Trainable parameters: 24,993.
 
 ### LSTM
 
-Designed to capture sequential dependencies in engine degradation trajectories.
+Two stacked LSTM layers (64 hidden units each), dropout 0.2, final time-step hidden representation, dropout and linear scalar head; output scaled by 125 to predict RUL in cycles.
 
-Implementation and controlled experimental results are pending.
+Trainable parameters: 53,825. See [Garrett's preliminary CPU experiment](experiments/lstm/README.md) for the model design and AI-assistance disclosure.
 
 ### Transformer
 
@@ -119,27 +119,22 @@ Lower values indicate better performance for all three metrics.
 
 ## 8. Experimental Results
 
-The following results were obtained using the shared training pipeline on Google Colab with a Tesla T4 GPU and PyTorch 2.14.1+cu130.
+The fixed seed-42 runs used a Tesla T4 GPU and PyTorch 2.14.1+cu130, in separate Google Colab sessions (CNN and Transformer: December 9; LSTM: December 19, 2026). All three shared the same recorded experimental configuration and test target order.
 
 | Metric | CNN | LSTM | Transformer |
 |---|---:|---:|---:|
-| Validation RMSE | 13.8703 | Pending | **12.0121** |
-| Test RMSE | 16.9698 | Pending | **14.9751** |
-| Test MAE | 12.8402 | Pending | **11.7729** |
-| NASA score | 592.6649 | Pending | **389.3714** |
-| Parameters | 24,993 | Pending | 67,969 |
-| Best epoch | 95 | Pending | 23 |
-| Epochs completed | 100 | Pending | 33 |
-| Training duration (s) | 35.94 | Pending | 19.89 |
+| Validation RMSE (cycles) | 13.8703 | **11.6770** | 12.0121 |
+| Test RMSE (cycles) | 16.9698 | 15.2680 | **14.9751** |
+| Test MAE (cycles) | 12.8402 | **11.2074** | 11.7729 |
+| NASA score (sum) | 592.6649 | 440.5359 | **389.3714** |
+| Parameters | **24,993** | 53,825 | 67,969 |
+| Best epoch | 95 | 40 | 23 |
+| Epochs run | 100 | 50 | 33 |
+| Training seconds | 35.9388 | **18.5665** | 19.8885 |
 
-Compared with the CNN, the Transformer achieved:
+The LSTM achieved the lowest validation RMSE and test MAE, whereas the Transformer achieved the lowest test RMSE and NASA score. The CNN had the fewest trainable parameters. Relative to CNN, LSTM reduced validation RMSE by 15.81% and test MAE by 12.72%; Transformer reduced test RMSE by 11.75% and NASA score by 34.30%. These are descriptive single-seed observations, not evidence of statistical superiority. Training durations were observed in separate Colab sessions on the same GPU type, not a controlled timing or inference benchmark.
 
-- 13.40% lower validation RMSE.
-- 11.75% lower test RMSE.
-- 8.31% lower test MAE.
-- 34.30% lower NASA score.
-
-These are descriptive single-seed results. The final three-model comparison will be completed after LSTM integration.
+The preliminary LSTM CPU run is retained separately; it is not included in the GPU comparison.
 
 ## 9. Repository Structure
 
@@ -153,8 +148,10 @@ Aircraft-RUL-Prediction/
 │   └── transformer.py
 ├── experiments/
 │   ├── transformer/
+│   ├── lstm/  # preliminary CPU experiment
 │   └── fd001_baseline/
 │       ├── cnn/
+│       ├── lstm/
 │       ├── transformer/
 │       ├── comparison.csv
 │       ├── README.md
@@ -193,6 +190,7 @@ python -m unittest discover -s tests -v
 
 ```bash
 python train.py --model cnn --device auto
+python train.py --model lstm --device auto
 python train.py --model transformer --device auto
 ```
 
@@ -200,6 +198,7 @@ python train.py --model transformer --device auto
 
 ```bash
 python train.py --model cnn --device auto --evaluate-test
+python train.py --model lstm --device auto --evaluate-test
 python train.py --model transformer --device auto --evaluate-test
 ```
 
@@ -218,7 +217,7 @@ It supports two execution modes:
 
 Open the notebook from the repository root and run all cells. Fresh training defaults to validation-only evaluation. Test evaluation must be explicitly enabled with `EVALUATE_TEST = True` for a fixed final configuration.
 
-The notebook automatically generates comparison tables, learning curves, prediction plots when test predictions are available, error distributions and exportable experimental records.
+All three architectures and baseline directories are required. The notebook automatically generates comparison tables, learning curves, prediction plots when test predictions are available, error distributions and exportable experimental records.
 
 ## 12. Experiment Tracking and Reproducibility
 
@@ -233,11 +232,10 @@ Each training run saves:
 Completed verification includes:
 
 - All 14 automated unit tests passed in Colab.
-- Successful CNN and Transformer training on actual FD001 data.
-- Historical checkpoint reload verification.
-- Recorded-mode notebook execution.
-- Fresh validation-only notebook execution.
-- Exact equality of parsed historical and fresh training histories under the tested configuration.
+- Successful CNN, LSTM and Transformer training on actual FD001 data.
+- Colab checkpoint reload verification for all three models (100 test predictions each, rtol/atol 1e-6; exact target equality).
+- Three-model recorded-mode notebook execution: 11 code cells, zero errors.
+- Earlier fresh validation-only notebook execution for CNN and Transformer, with exact equality of parsed historical and fresh training histories; fresh three-model notebook training has not yet been independently verified.
 - Current dataset fingerprinting using SHA-256.
 - Documentation of exact engine split IDs.
 - Experimental archive integrity verification.
@@ -254,7 +252,7 @@ Raw datasets, credentials, binary checkpoints and generated run directories are 
 
 The current experiments are limited to FD001 and a single training seed. The observed results do not establish statistically significant superiority across datasets or execution environments.
 
-Historical dataset fingerprints are unknown; the current fingerprints are documented in the notebook validation report. Fresh checkpoint existence was verified, but the fresh weights were not compared weight-for-weight with the historical checkpoints. Training duration also depends on stopping epoch and is not a direct measure of inference efficiency.
+Dataset fingerprints are recorded for the LSTM verification session and three-model notebook session; original CNN and Transformer training-time fingerprints remain unknown. Fresh checkpoint existence was verified, but the fresh weights were not compared weight-for-weight with the historical checkpoints. Training duration also depends on stopping epoch and is not a direct measure of inference efficiency.
 
 Future research directions include:
 
