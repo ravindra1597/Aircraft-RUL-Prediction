@@ -1,0 +1,22 @@
+{
+  "model": "lstm",
+  "seed": 42,
+  "split_seed": 42,
+  "window": 30,
+  "rul_cap": 125,
+  "val_engines": 20,
+  "batch_size": 256,
+  "lr": 0.001,
+  "epochs": 100,
+  "patience": 10,
+  "scheduler_patience": 5,
+  "lr_factor": 0.5,
+  "clip": 1.0,
+  "dataset": "FD001",
+  "data_dir": "data",
+  "device": "cpu",
+  "torch_version": "2.15.0+cu132",
+  "threads": 2,
+  "evaluate_test": true,
+  "parameters": 53825
+}
